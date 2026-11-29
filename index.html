@@ -6,72 +6,105 @@
 <title>Practice CBT</title>
 <style>
   :root {
-    --bg: #f5f7fb; --card: #ffffff; --ink: #14213d; --muted: #5b6478;
-    --brand: #2a5bd7; --line: #d9dfec; --good: #1f9d55; --bad: #d64545;
+    --paper: #f3f6f4; --panel: #ffffff; --ink: #12261d; --muted: #5a6b62;
+    --brand: #0f5132; --on-brand: #ffffff; --accent: #f2b705; --line: #d5ded9;
+    --good: #1b8a4b; --bad: #c8382e;
+    --serif: Georgia, "Times New Roman", serif;
+    --sans: "Segoe UI", system-ui, -apple-system, Roboto, sans-serif;
   }
   @media (prefers-color-scheme: dark) {
-    :root { --bg: #0f1424; --card: #182038; --ink: #eef1fa; --muted: #9aa5c0; --brand: #6d95ff; --line: #2b3558; }
+    :root {
+      --paper: #0e1a14; --panel: #15251c; --ink: #e9f1ec; --muted: #9db0a5;
+      --brand: #58c28a; --on-brand: #0e1a14; --line: #274034;
+      --good: #4cc982; --bad: #ff7a6e;
+    }
   }
   * { box-sizing: border-box; }
-  body { margin: 0; background: var(--bg); color: var(--ink); font-family: system-ui, sans-serif; line-height: 1.5; padding: 20px; }
-  main { max-width: 520px; margin: 0 auto; }
-  .card { background: var(--card); border: 1px solid var(--line); border-radius: 14px; padding: 22px; }
-  h1 { margin: 0 0 8px; font-size: 1.6rem; }
-  p { color: var(--muted); margin: 0 0 18px; }
-  .hidden { display: none; }
-  button { font: inherit; cursor: pointer; }
-  .primary { background: var(--brand); color: #fff; border: 0; border-radius: 10px; padding: 12px 20px; width: 100%; font-weight: 600; }
-  .option { display: block; width: 100%; text-align: left; background: transparent; color: var(--ink); border: 1px solid var(--line); border-radius: 10px; padding: 12px 14px; margin-bottom: 10px; }
+  [hidden], .hidden { display: none !important; }
+  body { margin: 0; background: var(--paper); color: var(--ink); font-family: var(--sans); line-height: 1.5; }
+
+  .top { background: var(--brand); color: var(--on-brand); display: flex; justify-content: space-between; align-items: center; padding: 14px 20px; font-weight: 600; border-bottom: 4px solid var(--accent); }
+  #progress { font-weight: 400; font-size: .9rem; }
+
+  main { max-width: 640px; margin: 0 auto; padding: 28px 20px 110px; }
+
+  h1 { font-family: var(--serif); font-size: 2.4rem; line-height: 1.1; margin: 24px 0 12px; }
+  .lead { color: var(--muted); font-size: 1.05rem; margin: 0 0 28px; max-width: 34ch; }
+
+  .btn { font: inherit; font-weight: 600; cursor: pointer; background: var(--brand); color: var(--on-brand); border: 0; border-radius: 8px; padding: 14px 24px; min-width: 200px; }
+  .btn.ghost { background: transparent; color: var(--ink); border: 2px solid var(--line); }
+
+  .pills { display: flex; gap: 8px; list-style: none; padding: 0; margin: 0 0 28px; }
+  .pills li { width: 34px; height: 34px; border-radius: 50%; border: 2px solid var(--line); display: grid; place-items: center; font-size: .85rem; font-weight: 600; color: var(--muted); }
+  .pills li.current { border-color: var(--brand); color: var(--ink); background: var(--accent); }
+  .pills li.right { background: var(--good); border-color: var(--good); color: #fff; }
+  .pills li.wrong { background: var(--bad); border-color: var(--bad); color: #fff; }
+
+  .q { font-family: var(--serif); font-size: 1.55rem; line-height: 1.3; font-weight: 700; margin: 0 0 24px; }
+
+  .option { display: flex; align-items: center; gap: 14px; width: 100%; text-align: left; font: inherit; color: var(--ink); background: var(--panel); border: 2px solid var(--line); border-radius: 8px; padding: 12px 14px; margin-bottom: 10px; cursor: pointer; }
+  .option .letter { flex: none; width: 32px; height: 32px; border-radius: 6px; background: var(--paper); border: 2px solid var(--line); display: grid; place-items: center; font-weight: 700; }
   .option:disabled { cursor: default; }
-  .option.right { border-color: var(--good); background: rgba(31,157,85,.15); }
-  .option.wrong { border-color: var(--bad); background: rgba(214,69,69,.15); }
-  .track { height: 6px; background: var(--line); border-radius: 3px; margin-bottom: 14px; overflow: hidden; }
-  #bar { height: 100%; width: 0; background: var(--brand); transition: width .3s; }
-  #question { font-size: 1.15rem; font-weight: 600; margin: 0 0 16px; color: var(--ink); }
-  #progress { font-size: .85rem; margin-bottom: 6px; }
-  #score { font-size: 2.6rem; font-weight: 700; margin: 4px 0; }
-  :focus-visible { outline: 3px solid var(--brand); outline-offset: 2px; }
+  .option.right { border-color: var(--good); }
+  .option.right .letter { background: var(--good); border-color: var(--good); color: #fff; }
+  .option.wrong { border-color: var(--bad); }
+  .option.wrong .letter { background: var(--bad); border-color: var(--bad); color: #fff; }
+
+  .dock { position: fixed; left: 0; right: 0; bottom: 0; background: var(--panel); border-top: 1px solid var(--line); padding: 12px 20px calc(12px + env(safe-area-inset-bottom, 0px)); }
+  .dock .btn { display: block; width: 100%; max-width: 600px; margin: 0 auto; }
+
+  .score { font-family: var(--serif); font-size: 4rem; font-weight: 700; line-height: 1; margin: 20px 0 6px; }
+  .review { list-style: none; padding: 0; margin: 28px 0; }
+  .review li { background: var(--panel); border: 1px solid var(--line); border-left: 6px solid var(--line); border-radius: 8px; padding: 12px 14px; margin-bottom: 10px; }
+  .review li.right { border-left-color: var(--good); }
+  .review li.wrong { border-left-color: var(--bad); }
+  .review .rq { font-weight: 600; margin: 0 0 4px; }
+  .review .ra { margin: 0; color: var(--muted); font-size: .95rem; }
+
+  :focus-visible { outline: 3px solid var(--accent); outline-offset: 2px; }
 </style>
 </head>
 <body>
+<header class="top"><span id="title">Practice CBT</span><span id="progress"></span></header>
+
 <main>
-  <section id="start" class="card">
-    <h1 id="title">Practice CBT</h1>
-    <p>Answer <span id="count">5</span> random questions and see your score.</p>
-    <button id="startBtn" class="primary">Start practice</button>
+  <section id="start">
+    <h1>Test yourself</h1>
+    <p class="lead">Answer <span id="count">5</span> random questions. You see the right answer after each one.</p>
+    <button id="startBtn" class="btn">Start practice</button>
   </section>
 
-  <section id="quiz" class="card hidden">
-    <div class="track"><div id="bar"></div></div>
-    <p id="progress"></p>
-    <h2 id="question"></h2>
+  <section id="quiz" hidden>
+    <ol id="pills" class="pills"></ol>
+    <h2 id="question" class="q"></h2>
     <div id="options"></div>
-    <button id="next" class="primary hidden">Next question</button>
   </section>
 
-  <section id="result" class="card hidden">
-    <h1>Your result</h1>
-    <div id="score"></div>
-    <p id="message"></p>
-    <button id="again" class="primary">Try again</button>
+  <section id="result" hidden>
+    <div id="score" class="score"></div>
+    <p id="message" class="lead"></p>
+    <ul id="review" class="review"></ul>
+    <button id="again" class="btn">Try again</button>
   </section>
 </main>
 
+<div id="dock" class="dock hidden"><button id="next" class="btn">Next question</button></div>
+
 <script>
-// Easy settings. Change a value, push, and Vercel redeploys.
+/* ===== SETTINGS: change these freely ===== */
 const CONFIG = {
   title: "Practice CBT",
   questionsPerAttempt: 5
 };
 
-// All questions live here. Add, edit or delete entries without touching app.js.
-// answer = index of the correct option (0 = first, 1 = second, 2 = third, 3 = fourth)
+/* ===== QUESTIONS: add, edit or delete lines =====
+   answer = position of the correct option (0 = first, 1 = second, 2 = third, 3 = fourth) */
 const QUESTIONS = [
-  { q: "Why am j the best x²?", options: ["x", "2x", "x²", "2"], answer: 1 },
-  { q: "What is the chemical tops for water?", options: ["O2", "CO2", "H2O", "HO"], answer: 2 },
+  { q: "What is the derivative of x²?", options: ["x", "2x", "x²", "2"], answer: 1 },
+  { q: "What is the chemical symbol for water?", options: ["O2", "CO2", "H2O", "HO"], answer: 2 },
   { q: "Which unit is used to measure force?", options: ["Joule", "Newton", "Watt", "Pascal"], answer: 1 },
   { q: "What is the value of 7 × 8?", options: ["54", "56", "58", "64"], answer: 1 },
-  { q: "😭😭😭😭😭😂😂😂 absorb from the air?", options: ["Oxygen", "Nitrogen", "Carbon dioxide", "Hydrogen"], answer: 2 },
+  { q: "Which gas do plants absorb from the air?", options: ["Oxygen", "Nitrogen", "Carbon dioxide", "Hydrogen"], answer: 2 },
   { q: "What is the SI unit of electric current?", options: ["Volt", "Ohm", "Ampere", "Coulomb"], answer: 2 },
   { q: "What is the atomic number of carbon?", options: ["4", "6", "8", "12"], answer: 1 },
   { q: "Solve: 2x + 6 = 14. What is x?", options: ["3", "4", "5", "8"], answer: 1 },
@@ -79,8 +112,10 @@ const QUESTIONS = [
   { q: "Speed is distance divided by what?", options: ["Mass", "Time", "Force", "Area"], answer: 1 }
 ];
 
+/* ===== APP LOGIC: no need to edit below ===== */
 const $ = (id) => document.getElementById(id);
-let current = [], index = 0, score = 0, locked = false;
+const LETTERS = ["A", "B", "C", "D", "E", "F"];
+let current = [], index = 0, score = 0, answers = [], locked = false;
 
 function shuffle(arr) {
   const a = arr.slice();
@@ -92,46 +127,67 @@ function shuffle(arr) {
 }
 
 function show(id) {
-  ["start", "quiz", "result"].forEach((s) => $(s).classList.toggle("hidden", s !== id));
+  ["start", "quiz", "result"].forEach((s) => ($(s).hidden = s !== id));
+  $("dock").classList.add("hidden");
+  $("progress").textContent = "";
+  window.scrollTo(0, 0);
 }
 
 function start() {
   current = shuffle(QUESTIONS).slice(0, CONFIG.questionsPerAttempt);
-  index = 0;
-  score = 0;
+  index = 0; score = 0; answers = [];
   show("quiz");
   render();
+}
+
+function drawPills() {
+  const ol = $("pills");
+  ol.innerHTML = "";
+  current.forEach((item, i) => {
+    const li = document.createElement("li");
+    li.textContent = i + 1;
+    if (answers[i] !== undefined) li.className = answers[i] === item.answer ? "right" : "wrong";
+    else if (i === index) li.className = "current";
+    ol.appendChild(li);
+  });
 }
 
 function render() {
   locked = false;
   const item = current[index];
   $("progress").textContent = "Question " + (index + 1) + " of " + current.length;
-  $("bar").style.width = (index / current.length) * 100 + "%";
   $("question").textContent = item.q;
-  $("next").classList.add("hidden");
+  $("dock").classList.add("hidden");
+  drawPills();
   const box = $("options");
   box.innerHTML = "";
   item.options.forEach((text, i) => {
     const b = document.createElement("button");
     b.className = "option";
-    b.textContent = text;
-    b.onclick = () => pick(i, b);
+    const l = document.createElement("span");
+    l.className = "letter";
+    l.textContent = LETTERS[i];
+    const t = document.createElement("span");
+    t.textContent = text;
+    b.append(l, t);
+    b.onclick = () => pick(i);
     box.appendChild(b);
   });
 }
 
-function pick(i, btn) {
+function pick(i) {
   if (locked) return;
   locked = true;
   const correct = current[index].answer;
+  answers[index] = i;
+  if (i === correct) score++;
   const buttons = document.querySelectorAll(".option");
   buttons[correct].classList.add("right");
-  if (i === correct) score++;
-  else btn.classList.add("wrong");
+  if (i !== correct) buttons[i].classList.add("wrong");
   buttons.forEach((b) => (b.disabled = true));
+  drawPills();
   $("next").textContent = index === current.length - 1 ? "See result" : "Next question";
-  $("next").classList.remove("hidden");
+  $("dock").classList.remove("hidden");
 }
 
 function next() {
@@ -141,12 +197,28 @@ function next() {
 }
 
 function finish() {
-  $("bar").style.width = "100%";
+  show("result");
   $("score").textContent = score + " / " + current.length;
   const pct = score / current.length;
   $("message").textContent =
     pct === 1 ? "Perfect score." : pct >= 0.6 ? "Good work. Try again to beat it." : "Keep practising. Try again.";
-  show("result");
+  const ul = $("review");
+  ul.innerHTML = "";
+  current.forEach((item, i) => {
+    const ok = answers[i] === item.answer;
+    const li = document.createElement("li");
+    li.className = ok ? "right" : "wrong";
+    const q = document.createElement("p");
+    q.className = "rq";
+    q.textContent = item.q;
+    const a = document.createElement("p");
+    a.className = "ra";
+    a.textContent = ok
+      ? "Correct: " + item.options[item.answer]
+      : "You chose " + item.options[answers[i]] + ". Correct: " + item.options[item.answer];
+    li.append(q, a);
+    ul.appendChild(li);
+  });
 }
 
 document.title = CONFIG.title;
