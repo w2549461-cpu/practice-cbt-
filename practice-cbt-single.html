@@ -1,0 +1,160 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Practice CBT</title>
+<style>
+  :root {
+    --bg: #f5f7fb; --card: #ffffff; --ink: #14213d; --muted: #5b6478;
+    --brand: #2a5bd7; --line: #d9dfec; --good: #1f9d55; --bad: #d64545;
+  }
+  @media (prefers-color-scheme: dark) {
+    :root { --bg: #0f1424; --card: #182038; --ink: #eef1fa; --muted: #9aa5c0; --brand: #6d95ff; --line: #2b3558; }
+  }
+  * { box-sizing: border-box; }
+  body { margin: 0; background: var(--bg); color: var(--ink); font-family: system-ui, sans-serif; line-height: 1.5; padding: 20px; }
+  main { max-width: 520px; margin: 0 auto; }
+  .card { background: var(--card); border: 1px solid var(--line); border-radius: 14px; padding: 22px; }
+  h1 { margin: 0 0 8px; font-size: 1.6rem; }
+  p { color: var(--muted); margin: 0 0 18px; }
+  .hidden { display: none; }
+  button { font: inherit; cursor: pointer; }
+  .primary { background: var(--brand); color: #fff; border: 0; border-radius: 10px; padding: 12px 20px; width: 100%; font-weight: 600; }
+  .option { display: block; width: 100%; text-align: left; background: transparent; color: var(--ink); border: 1px solid var(--line); border-radius: 10px; padding: 12px 14px; margin-bottom: 10px; }
+  .option:disabled { cursor: default; }
+  .option.right { border-color: var(--good); background: rgba(31,157,85,.15); }
+  .option.wrong { border-color: var(--bad); background: rgba(214,69,69,.15); }
+  .track { height: 6px; background: var(--line); border-radius: 3px; margin-bottom: 14px; overflow: hidden; }
+  #bar { height: 100%; width: 0; background: var(--brand); transition: width .3s; }
+  #question { font-size: 1.15rem; font-weight: 600; margin: 0 0 16px; color: var(--ink); }
+  #progress { font-size: .85rem; margin-bottom: 6px; }
+  #score { font-size: 2.6rem; font-weight: 700; margin: 4px 0; }
+  :focus-visible { outline: 3px solid var(--brand); outline-offset: 2px; }
+</style>
+</head>
+<body>
+<main>
+  <section id="start" class="card">
+    <h1 id="title">Practice CBT</h1>
+    <p>Answer <span id="count">5</span> random questions and see your score.</p>
+    <button id="startBtn" class="primary">Start practice</button>
+  </section>
+
+  <section id="quiz" class="card hidden">
+    <div class="track"><div id="bar"></div></div>
+    <p id="progress"></p>
+    <h2 id="question"></h2>
+    <div id="options"></div>
+    <button id="next" class="primary hidden">Next question</button>
+  </section>
+
+  <section id="result" class="card hidden">
+    <h1>Your result</h1>
+    <div id="score"></div>
+    <p id="message"></p>
+    <button id="again" class="primary">Try again</button>
+  </section>
+</main>
+
+<script>
+// Easy settings. Change a value, push, and Vercel redeploys.
+const CONFIG = {
+  title: "Practice CBT",
+  questionsPerAttempt: 5
+};
+
+// All questions live here. Add, edit or delete entries without touching app.js.
+// answer = index of the correct option (0 = first, 1 = second, 2 = third, 3 = fourth)
+const QUESTIONS = [
+  { q: "What is the derivative of x²?", options: ["x", "2x", "x²", "2"], answer: 1 },
+  { q: "What is the chemical symbol for water?", options: ["O2", "CO2", "H2O", "HO"], answer: 2 },
+  { q: "Which unit is used to measure force?", options: ["Joule", "Newton", "Watt", "Pascal"], answer: 1 },
+  { q: "What is the value of 7 × 8?", options: ["54", "56", "58", "64"], answer: 1 },
+  { q: "Which gas do plants absorb from the air?", options: ["Oxygen", "Nitrogen", "Carbon dioxide", "Hydrogen"], answer: 2 },
+  { q: "What is the SI unit of electric current?", options: ["Volt", "Ohm", "Ampere", "Coulomb"], answer: 2 },
+  { q: "What is the atomic number of carbon?", options: ["4", "6", "8", "12"], answer: 1 },
+  { q: "Solve: 2x + 6 = 14. What is x?", options: ["3", "4", "5", "8"], answer: 1 },
+  { q: "Which of these is a noble gas?", options: ["Chlorine", "Neon", "Sodium", "Oxygen"], answer: 1 },
+  { q: "Speed is distance divided by what?", options: ["Mass", "Time", "Force", "Area"], answer: 1 }
+];
+
+const $ = (id) => document.getElementById(id);
+let current = [], index = 0, score = 0, locked = false;
+
+function shuffle(arr) {
+  const a = arr.slice();
+  for (let i = a.length - 1; i > 0; i--) {
+    const j = Math.floor(Math.random() * (i + 1));
+    [a[i], a[j]] = [a[j], a[i]];
+  }
+  return a;
+}
+
+function show(id) {
+  ["start", "quiz", "result"].forEach((s) => $(s).classList.toggle("hidden", s !== id));
+}
+
+function start() {
+  current = shuffle(QUESTIONS).slice(0, CONFIG.questionsPerAttempt);
+  index = 0;
+  score = 0;
+  show("quiz");
+  render();
+}
+
+function render() {
+  locked = false;
+  const item = current[index];
+  $("progress").textContent = "Question " + (index + 1) + " of " + current.length;
+  $("bar").style.width = (index / current.length) * 100 + "%";
+  $("question").textContent = item.q;
+  $("next").classList.add("hidden");
+  const box = $("options");
+  box.innerHTML = "";
+  item.options.forEach((text, i) => {
+    const b = document.createElement("button");
+    b.className = "option";
+    b.textContent = text;
+    b.onclick = () => pick(i, b);
+    box.appendChild(b);
+  });
+}
+
+function pick(i, btn) {
+  if (locked) return;
+  locked = true;
+  const correct = current[index].answer;
+  const buttons = document.querySelectorAll(".option");
+  buttons[correct].classList.add("right");
+  if (i === correct) score++;
+  else btn.classList.add("wrong");
+  buttons.forEach((b) => (b.disabled = true));
+  $("next").textContent = index === current.length - 1 ? "See result" : "Next question";
+  $("next").classList.remove("hidden");
+}
+
+function next() {
+  index++;
+  if (index < current.length) render();
+  else finish();
+}
+
+function finish() {
+  $("bar").style.width = "100%";
+  $("score").textContent = score + " / " + current.length;
+  const pct = score / current.length;
+  $("message").textContent =
+    pct === 1 ? "Perfect score." : pct >= 0.6 ? "Good work. Try again to beat it." : "Keep practising. Try again.";
+  show("result");
+}
+
+document.title = CONFIG.title;
+$("title").textContent = CONFIG.title;
+$("count").textContent = CONFIG.questionsPerAttempt;
+$("startBtn").onclick = start;
+$("next").onclick = next;
+$("again").onclick = start;
+</script>
+</body>
+</html>
